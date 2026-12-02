@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f4f4; color: #222; font: 15px/1.5 Montserrat, Arial, Helvetica, sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .head { background: #fff; color: #222; border: 2px solid #222; border-bottom: 4px solid #A6CE39; padding: 16px 20px 14px; }
+  .brand img { display: block; border: 0; }
+  .head h1 { margin: 10px 0 0; font-size: 24px; line-height: 1.3; font-weight: 800; color: #222; }
+  .head p { margin: 4px 0 0; font-size: 13px; color: #777; }
+  .panel { background: #fff; border: 2px solid #222; border-top: 0; padding: 18px 20px 20px; }
+  .test { background: #fef7e0; border: 1px solid #f9e0a0; color: #7a5900; border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .card { border: 1px solid #e8eaed; border-radius: 8px; padding: 14px; margin: 0 0 12px; }
+  .row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .who { font-weight: bold; font-size: 16px; }
+  .task { color: #202124; font-weight: 600; font-size: 15px; }
+  .pill { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+  .meta { color: #3c4043; font-size: 14px; font-weight: 600; margin-top: 6px; }
+  .meta b { color: #202124; font-weight: bold; }
+  .late { color: #DA3F3F; font-weight: bold; }
+  label { display: block; font-size: 12px; font-weight: bold; color: #5f6368; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .4px; }
+  select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #dadce0; border-radius: 6px; background: #fff; color: #202124; }
+  select:focus, textarea:focus { outline: 2px solid #A6CE39; border-color: #3A8735; }
+  textarea { min-height: 64px; resize: vertical; }
+  textarea.need { border-color: #f9ab00; background: #fffdf5; }
+  .btn { display: block; width: 100%; margin-top: 6px; padding: 15px; font: inherit; font-size: 17px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #222; background: #A6CE39; border: 0; cursor: pointer; }
+  .btn:disabled { background: #d3e69c; color: #555; cursor: default; }
+  .help { margin-top: 18px; font-size: 14px; color: #3c4043; }
+  .help dt { font-weight: bold; color: #202124; margin-top: 6px; }
+  .help dd { margin: 0; }
+  .res { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e8eaed; }
+  .res:last-child { border-bottom: 0; }
+  .icon { flex: 0 0 26px; height: 26px; border-radius: 13px; text-align: center; line-height: 26px; font-weight: bold; color: #fff; }
+  .ok { background: #3A8735; } .bad { background: #DA3F3F; } .skip { background: #9aa0a6; }
+  a { color: #3A8735; text-decoration: none; font-weight: 800; }
+  .foot { text-align: center; font-size: 12px; color: #80868b; margin-top: 14px; }
+  .note { color: #3c4043; font-size: 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<? if (page === 'form' && data.postUrl) { ?>
+  <div class="head">
+    <div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div>
+    <h1>Record your action</h1>
+    <p><?= data.items.length ?> task<?= data.items.length === 1 ? '' : 's' ?> from your email · status shown is live</p>
+  </div>
+  <div class="panel">
+    <? if (data.isTest) { ?>
+      <div class="test"><b>Test tasks.</b> These come from the built-in test suite. Confirming records the action on the test copy only — live data is not touched — and marks the click on the Start Here tab.</div>
+    <? } ?>
+    <? if (data.skipped) { ?>
+      <p class="note"><?= data.skipped ?> task<?= data.skipped === 1 ? '' : 's' ?> in the link could not be verified and <?= data.skipped === 1 ? 'is' : 'are' ?> not shown.</p>
+    <? } ?>
+    <? if (data.fromLead) { ?>
+      <p class="note">From the leadership email: an action the manager already recorded is kept as it is.</p>
+    <? } ?>
+    <form method="post" action="<?= data.postUrl ?>" target="_top" id="f">
+      <input type="hidden" name="n" value="<?= data.items.length ?>">
+      <? if (data.fromLead) { ?><input type="hidden" name="src" value="lead"><? } ?>
+      <? for (var i = 0; i < data.items.length; i++) { var it = data.items[i]; ?>
+        <div class="card">
+          <div class="row1">
+            <div><div class="who"><?= it.employee ?></div><div class="task"><?= it.task ?></div></div>
+            <span class="pill" style="background:<?= it.statusBg ?>;color:<?= it.statusFg ?>"><?= it.status ?></span>
+          </div>
+          <div class="meta">Due <b><?= it.due ?></b><? if (it.late) { ?> · <span class="late"><?= it.late ?></span><? } ?></div>
+          <div class="meta">Task: <b><?= it.outcome ?></b></div>
+          <? if (it.action) { ?>
+            <div class="meta">Already recorded: <b><?= it.action ?></b> · <?= it.actionAt ?><? if (it.actionVia) { ?> via <?= it.actionVia ?><? } ?><? if (it.note) { ?> · “<?= it.note ?>”<? } ?></div>
+          <? } ?>
+          <? if (it.escalation) { ?>
+            <div class="meta">Escalated: <b><?= it.escalation ?></b></div>
+          <? } ?>
+          <input type="hidden" name="k<?= i ?>" value="<?= it.key ?>">
+          <label for="a<?= i ?>">Action</label>
+          <select name="a<?= i ?>" id="a<?= i ?>" data-i="<?= i ?>">
+            <? if (it.action) { ?><option value="">Keep as is (<?= it.action ?>)</option><? } else { ?><option value="" selected>No action yet — leave as is</option><? } ?>
+            <option value="Chased">Chased — it will be done</option>
+            <option value="Excused">Excused — reason needed</option>
+            <option value="Blocker">Blocker — needs leadership</option>
+          </select>
+          <label for="n<?= i ?>">Note <span id="h<?= i ?>" style="text-transform:none;font-weight:normal">(optional)</span></label>
+          <textarea name="n<?= i ?>" id="n<?= i ?>" maxlength="300" placeholder="e.g. Spoke to them at 18:30, will post by 19:00"></textarea>
+        </div>
+      <? } ?>
+      <button class="btn" type="submit" id="go">Confirm</button>
+    </form>
+    <dl class="help">
+      <dt>Chased</dt><dd>Leadership hears only if the task is still not done by 12:00 next working day.</dd>
+      <dt>Excused</dt><dd>Closes the cycle with no escalation. A short reason is required.</dd>
+      <dt>Blocker</dt><dd>Goes to leadership at the next check on a working day.</dd>
+    </dl>
+  </div>
+  <div class="foot">You can also record actions on the Action Center tab of the manager's Sheet.</div>
+  <script>
+    (function () {
+      var selects = document.querySelectorAll('select[data-i]');
+      function sync(sel) {
+        var i = sel.getAttribute('data-i');
+        var note = document.getElementById('n' + i), hint = document.getElementById('h' + i);
+        var excused = sel.value === 'Excused';
+        note.required = excused;
+        note.className = excused ? 'need' : '';
+        hint.textContent = excused ? '(required — the reason)' : '(optional)';
+      }
+      for (var k = 0; k < selects.length; k++) {
+        selects[k].addEventListener('change', function (ev) { sync(ev.target); });
+        sync(selects[k]);
+      }
+      document.getElementById('f').addEventListener('submit', function () {
+        var b = document.getElementById('go');
+        setTimeout(function () { b.disabled = true; b.textContent = 'Saving…'; }, 0);
+      });
+    })();
+  </script>
+
+<? } else if (page === 'done') { ?>
+  <div class="head">
+    <div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div>
+    <h1>Thanks — saved</h1>
+    <p>Recorded via the email button<? if (data.isTest) { ?> · test copy<? } ?></p>
+  </div>
+  <div class="panel">
+    <? for (var j = 0; j < data.results.length; j++) { var r = data.results[j]; ?>
+      <div class="res">
+        <div class="icon <?= r.skipped ? 'skip' : (r.ok ? 'ok' : 'bad') ?>"><?= r.skipped ? '–' : (r.ok ? '✓' : '!') ?></div>
+        <div><b><?= r.label ?></b><div class="note"><?= r.message ?></div></div>
+      </div>
+    <? } ?>
+    <? if (data.results.some(function (x) { return !x.ok; })) { ?>
+      <p class="note" style="margin-top:14px">Items marked <b>!</b> were not saved. Go back, fix them (Excused needs a reason) and confirm again.</p>
+    <? } ?>
+    <p class="note" style="margin-top:14px">You can close this page.<? if (data.managerUrl) { ?> The latest state is on <a href="<?= data.managerUrl ?>" target="_top">Action Center</a>.<? } ?></p>
+  </div>
+
+<? } else if (page === 'busy') { ?>
+  <div class="head"><div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div><h1>Busy for a moment</h1></div>
+  <div class="panel">
+    <p>The tracker is saving another update right now, so nothing was recorded yet.</p>
+    <p class="note">Please go back and press <b>Confirm</b> again in a few seconds.</p>
+  </div>
+
+<? } else if (page === 'error') { ?>
+  <div class="head"><div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div><h1>Something went wrong</h1></div>
+  <div class="panel">
+    <p>Your action may not have been saved. Please try again, or record it on the Action Center tab of the manager's Sheet.</p>
+    <p class="note">Details: <?= data.message ?></p>
+  </div>
+
+<? } else if (page === 'form' || data.setup) { ?>
+  <div class="head"><div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div><h1>Setup incomplete</h1></div>
+  <div class="panel">
+    <p>This link isn't valid yet: the tracker's web app address is not set, so the action can't be saved.</p>
+    <p class="note">Nothing was recorded. Please record the action in the <b>Action</b> column on the Action Center tab of the manager's Sheet, and ask the Sheet owner to finish setup (Settings → Web app URL).</p>
+  </div>
+
+<? } else { ?>
+  <div class="head"><div class="brand"><img src="https://alloinnoware.com/cdn/shop/files/allo-logo_d87af41a-0c19-4c9b-b68a-b1ac0b8b4643.png?v=1780302795&width=300" width="110" alt="allo"></div><h1>This link isn't valid</h1></div>
+  <div class="panel">
+    <p>We couldn't match this link to any open task. It may be cut short, copied incorrectly, or from test data that has since been replaced.</p>
+    <p class="note">Nothing was recorded. To record an action, use the button in the most recent email, or the <b>Action</b> column on the Action Center tab of the manager's Sheet.</p>
+  </div>
+<? } ?>
+
+</div>
+</body>
+</html>
