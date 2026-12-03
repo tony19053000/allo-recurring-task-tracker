@@ -48,8 +48,8 @@ Task assigned ─► Employee emailed ─► Deadline missed ─► Manager aler
 
 ## Demo
 
-- **Demo video (3 min):** [VIDEO_LINK]
-- **Design note (PDF):** [DESIGN_NOTE_LINK]
+- **Demo video (3 min):** https://drive.google.com/file/d/19HBFyXkILtD7uLDRQ6uJEgOmgPn1cxRf/view
+- **Design note, Sheets and code (Drive folder):** https://drive.google.com/drive/folders/1U8gCWS5if55geu3_OW6zt9YT28JE_Caz
 
 The video was recorded live on the real system with deadlines set minutes apart. Normal times are in the Settings tab.
 
